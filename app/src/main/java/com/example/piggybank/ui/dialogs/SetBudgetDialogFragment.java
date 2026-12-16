@@ -12,6 +12,8 @@ import androidx.fragment.app.DialogFragment;
 import com.example.piggybank.PiggyBankApp;
 import com.example.piggybank.R;
 import com.example.piggybank.data.repository.AppExecutors;
+import com.example.piggybank.ui.main.MainActivity;
+import com.example.piggybank.util.AmountTextWatcher;
 import com.example.piggybank.util.CurrencyUtils;
 import com.example.piggybank.util.DateUtils;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -22,7 +24,7 @@ import java.time.YearMonth;
 
 /**
  * Установка / изменение / сброс лимита месяца. Значение 0 сбрасывает лимит.
- * При ошибке ввода диалог не закрывается.
+ * Сумма форматируется прямо при вводе; при ошибке диалог не закрывается.
  */
 public class SetBudgetDialogFragment extends DialogFragment {
 
@@ -51,8 +53,11 @@ public class SetBudgetDialogFragment extends DialogFragment {
         TextInputEditText input = view.findViewById(R.id.inputBudget);
         inputLayout.setHelperText(getString(
                 R.string.budget_dialog_helper, DateUtils.monthTitle(month)));
+
+        input.addTextChangedListener(new AmountTextWatcher(input));
         if (currentLimit > 0) {
             input.setText(CurrencyUtils.toInput(currentLimit));
+            input.setSelection(String.valueOf(input.getText()).length());
         }
 
         AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
@@ -85,8 +90,7 @@ public class SetBudgetDialogFragment extends DialogFragment {
                                 return;
                             }
                             getParentFragmentManager().setFragmentResult(
-                                    com.example.piggybank.ui.main.MainActivity.RESULT_BUDGET_CHANGED,
-                                    new Bundle());
+                                    MainActivity.RESULT_BUDGET_CHANGED, new Bundle());
                             dismissAllowingStateLoss();
                         }
 

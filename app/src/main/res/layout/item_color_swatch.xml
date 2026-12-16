@@ -18,4 +18,13 @@
         android:importantForAccessibility="no"
         android:src="@drawable/ic_check"
         android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/swatchTaken"
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:layout_gravity="center"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_color_taken"
+        android:visibility="gone" />
 </FrameLayout>

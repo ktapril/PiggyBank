@@ -6,7 +6,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
 /**
- * Даты: хранение ISO YYYY-MM-DD, отображение dd-MM-yy,
+ * Даты: хранение ISO yyyy-MM-dd, отображение dd-MM-yyyy,
  * границы месяца через YearMonth (корректно для февраля и високосных лет).
  */
 public final class DateUtils {
@@ -14,8 +14,19 @@ public final class DateUtils {
     public static final Locale RU = new Locale("ru", "RU");
 
     private static final DateTimeFormatter ISO = DateTimeFormatter.ISO_LOCAL_DATE;
-    private static final DateTimeFormatter DISPLAY = DateTimeFormatter.ofPattern("dd-MM-yy");
-    private static final DateTimeFormatter MONTH_TITLE = DateTimeFormatter.ofPattern("LLLL yyyy", RU);
+    // Locale.US гарантирует ASCII-цифры независимо от локали устройства.
+    private static final DateTimeFormatter DISPLAY =
+            DateTimeFormatter.ofPattern("dd-MM-yyyy", Locale.US);
+
+    /**
+     * Названия месяцев в именительном падеже.
+     * Таблица не зависит от локальных данных устройства и desugaring:
+     * формат LLLL мог вернуть пустое название месяца.
+     */
+    private static final String[] MONTH_NAMES = {
+            "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+            "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+    };
 
     private DateUtils() {
     }
@@ -32,10 +43,10 @@ public final class DateUtils {
         return month.toString();
     }
 
-    /** «Декабрь 2026». */
+    /** «Декабрь 2026» — все 12 месяцев отображаются полностью. */
     public static String monthTitle(YearMonth month) {
-        String title = month.format(MONTH_TITLE);
-        return Character.toUpperCase(title.charAt(0)) + title.substring(1);
+        String name = MONTH_NAMES[month.getMonthValue() - 1];
+        return name + " " + month.getYear();
     }
 
     public static String toIso(LocalDate date) {
@@ -46,14 +57,14 @@ public final class DateUtils {
         return LocalDate.parse(iso, ISO);
     }
 
+    /** Полный год: «17-12-2026». */
     public static String displayDate(String iso) {
         return fromIso(iso).format(DISPLAY);
     }
 
     /**
      * Дата по умолчанию для нового расхода: сегодня в текущем месяце,
-     * иначе — последний день выбранного месяца (не подставляем «сегодня»
-     * при работе с прошлым месяцем).
+     * иначе — последний день выбранного месяца.
      */
     public static LocalDate defaultDateFor(YearMonth month) {
         return month.equals(YearMonth.now()) ? LocalDate.now() : month.atEndOfMonth();

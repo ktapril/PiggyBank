@@ -52,7 +52,7 @@
             android:paddingHorizontal="16dp"
             android:paddingTop="4dp">
 
-            <!-- Переключатель месяца -->
+                        <!-- Переключатель месяца -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -63,7 +63,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingHorizontal="4dp"
+                    android:paddingHorizontal="2dp"
                     android:paddingVertical="4dp">
 
                     <ImageButton
@@ -80,9 +80,15 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:gravity="center"
+                        android:maxLines="1"
+                        android:paddingHorizontal="2dp"
                         android:textColor="@color/text_primary"
                         android:textSize="17sp"
                         android:textStyle="bold"
+                        app:autoSizeMaxTextSize="17sp"
+                        app:autoSizeMinTextSize="11sp"
+                        app:autoSizeStepGranularity="1sp"
+                        app:autoSizeTextType="uniform"
                         tools:text="Декабрь 2026" />
 
                     <ImageButton
@@ -94,6 +100,7 @@
                         android:src="@drawable/ic_chevron_right" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+
 
             <!-- Карточка бюджета -->
             <com.google.android.material.card.MaterialCardView

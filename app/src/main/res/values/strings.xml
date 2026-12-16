@@ -63,4 +63,8 @@
     <string name="color_swatch">Цвет %1$d</string>
 
     <string name="generic_error">Не удалось выполнить операцию. Попробуйте ещё раз</string>
+    <string name="colors_hint">Занятые цвета отмечены крестиком и недоступны</string>
+    <string name="color_taken">Цвет %1$d занят</string>
+    <string name="color_taken_pick_another">Этот цвет занят. Выбран свободный — нажмите ещё раз</string>
+    <string name="all_colors_taken">Все цвета палитры заняты. Освободите цвет, удалив категорию</string>
 </resources>

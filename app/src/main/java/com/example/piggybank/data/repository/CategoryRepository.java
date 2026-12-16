@@ -7,14 +7,16 @@ import android.database.sqlite.SQLiteConstraintException;
 import com.example.piggybank.data.db.DatabaseHelper;
 import com.example.piggybank.data.db.DbContract;
 import com.example.piggybank.model.Category;
+import com.example.piggybank.util.CategoryColors;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Категории: получение, добавление с проверкой уникальности без учёта
- * регистра, удаление с защитой от удаления используемых категорий.
+ * Категории: получение, добавление с проверкой уникальности названия
+ * (без учёта регистра) и цвета (по каноническому #RRGGBB), удаление с
+ * защитой от удаления используемых категорий.
  * Вызывать только через AppExecutors.
  */
 public class CategoryRepository {
@@ -51,17 +53,25 @@ public class CategoryRepository {
                     "Название слишком длинное (максимум " + MAX_NAME_LENGTH + " символов)");
         }
 
-        // Уникальность без учёта регистра проверяем в Java до вставки.
-        String normalized = name.toLowerCase(Locale.ROOT);
+        String normalizedName = name.toLowerCase(Locale.ROOT);
+        String normalizedColor = CategoryColors.normalize(colorHex);
+
+        // Один проход по существующим категориям: и название, и цвет.
         for (Category existing : getAllCategories()) {
-            if (existing.getName().toLowerCase(Locale.ROOT).equals(normalized)) {
+            if (existing.getName().toLowerCase(Locale.ROOT).equals(normalizedName)) {
                 throw new IllegalArgumentException("Категория «" + name + "» уже существует");
+            }
+            if (CategoryColors.normalize(existing.getColorHex()).equals(normalizedColor)) {
+                throw new IllegalArgumentException(
+                        "Этот цвет уже занят категорией «" + existing.getName()
+                                + "». Выберите свободный цвет.");
             }
         }
 
         ContentValues values = new ContentValues();
         values.put(DbContract.Categories.NAME, name);
-        values.put(DbContract.Categories.COLOR_HEX, colorHex);
+        // Новые цвета пишутся в каноническом виде; существующие не изменяются.
+        values.put(DbContract.Categories.COLOR_HEX, normalizedColor);
         try {
             return dbHelper.getWritableDatabase()
                     .insertOrThrow(DbContract.Categories.TABLE, null, values);

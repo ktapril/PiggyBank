@@ -14,4 +14,20 @@
         <item>#84CC16</item>
         <item>#607D8B</item>
     </array>
+
+    <!-- Расширение: подключается, когда все базовые цвета заняты -->
+    <array name="category_palette_extended">
+        <item>#A16207</item>
+        <item>#0F766E</item>
+        <item>#9D174D</item>
+        <item>#3F6212</item>
+        <item>#1E3A8A</item>
+        <item>#C2410C</item>
+        <item>#6D28D9</item>
+        <item>#155E75</item>
+        <item>#B91C1C</item>
+        <item>#4B5563</item>
+        <item>#CA8A04</item>
+        <item>#DB2777</item>
+    </array>
 </resources>
