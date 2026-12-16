@@ -46,10 +46,10 @@
                 android:id="@+id/inputAmount"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:digits="0123456789.,"
+                android:digits="0123456789., "
                 android:fontFeatureSettings="tnum"
                 android:inputType="numberDecimal"
-                android:maxLength="14"
+                android:maxLength="20"
                 android:textSize="16sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -115,7 +115,7 @@
             app:iconGravity="textStart"
             app:iconPadding="12dp"
             app:iconTint="@color/accent"
-            tools:text="17-12-26" />
+            tools:text="17-12-2026" />
 
         <com.google.android.material.textfield.TextInputLayout
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox"

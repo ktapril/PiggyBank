@@ -13,7 +13,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.ColorUtils;
 import androidx.fragment.app.DialogFragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -26,18 +25,22 @@ import com.example.piggybank.data.repository.CategoryRepository;
 import com.example.piggybank.model.Category;
 import com.example.piggybank.ui.custom.DonutChartView;
 import com.example.piggybank.ui.main.MainActivity;
+import com.example.piggybank.util.CategoryColors;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
+import java.util.Set;
 
 /**
- * Управление категориями: просмотр, добавление с выбором цвета из палитры,
+ * Управление категориями: просмотр, добавление с выбором свободного цвета,
  * удаление (запрещено, если есть связанные расходы).
+ * Занятые цвета показываются недоступными; при исчерпании палитры
+ * она автоматически расширяется новыми оттенками.
  */
 public class AddCategoryDialogFragment extends DialogFragment {
 
@@ -45,7 +48,11 @@ public class AddCategoryDialogFragment extends DialogFragment {
 
     private PiggyBankApp app;
     private CategoryRepository categoryRepository;
+
+    private int[] basePalette;
+    private int[] extendedPalette;
     private int[] palette;
+    private final Set<String> usedColors = new HashSet<>();
     private int selectedColorIndex;
     private boolean busy;
 
@@ -65,12 +72,9 @@ public class AddCategoryDialogFragment extends DialogFragment {
             selectedColorIndex = savedInstanceState.getInt(STATE_COLOR_INDEX, 0);
         }
 
-        TypedArray colors = getResources().obtainTypedArray(R.array.category_palette);
-        palette = new int[colors.length()];
-        for (int i = 0; i < colors.length(); i++) {
-            palette[i] = colors.getColor(i, 0xFF607D8B);
-        }
-        colors.recycle();
+        basePalette = readPalette(R.array.category_palette);
+        extendedPalette = readPalette(R.array.category_palette_extended);
+        palette = CategoryColors.buildPalette(basePalette, extendedPalette, usedColors);
         if (selectedColorIndex < 0 || selectedColorIndex >= palette.length) {
             selectedColorIndex = 0;
         }
@@ -101,6 +105,16 @@ public class AddCategoryDialogFragment extends DialogFragment {
                 .create();
     }
 
+    private int[] readPalette(int arrayResId) {
+        TypedArray colors = getResources().obtainTypedArray(arrayResId);
+        int[] result = new int[colors.length()];
+        for (int i = 0; i < colors.length(); i++) {
+            result[i] = colors.getColor(i, 0xFF607D8B);
+        }
+        colors.recycle();
+        return result;
+    }
+
     private void loadCategories() {
         app.executors().query(categoryRepository::getAllCategories,
                 new AppExecutors.ResultCallback<List<Category>>() {
@@ -110,6 +124,7 @@ public class AddCategoryDialogFragment extends DialogFragment {
                             return;
                         }
                         manageAdapter.submit(result);
+                        refreshPalette(result);
                     }
 
                     @Override
@@ -122,15 +137,62 @@ public class AddCategoryDialogFragment extends DialogFragment {
                 });
     }
 
+    /** Пересобирает палитру и переводит выбор на свободный цвет. */
+    private void refreshPalette(List<Category> categories) {
+        usedColors.clear();
+        for (Category category : categories) {
+            usedColors.add(CategoryColors.normalize(category.getColorHex()));
+        }
+        palette = CategoryColors.buildPalette(basePalette, extendedPalette, usedColors);
+
+        if (selectedColorIndex >= palette.length || isTaken(selectedColorIndex)) {
+            selectedColorIndex = firstFreeIndex();
+        }
+        swatchAdapter.notifyDataSetChanged();
+
+        if (selectedColorIndex < 0) {
+            btnAdd.setEnabled(false);
+            showMessage(false, getString(R.string.all_colors_taken));
+        } else if (!busy) {
+            btnAdd.setEnabled(true);
+        }
+    }
+
+    private boolean isTaken(int index) {
+        return index < 0 || index >= palette.length
+                || usedColors.contains(CategoryColors.toHex(palette[index]));
+    }
+
+    private int firstFreeIndex() {
+        for (int i = 0; i < palette.length; i++) {
+            if (!usedColors.contains(CategoryColors.toHex(palette[i]))) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     private void addCategory() {
         if (busy) {
             return;
         }
         nameLayout.setError(null);
         message.setVisibility(View.GONE);
+
+        if (isTaken(selectedColorIndex)) {
+            int free = firstFreeIndex();
+            if (free < 0) {
+                showMessage(false, getString(R.string.all_colors_taken));
+                return;
+            }
+            selectedColorIndex = free;
+            swatchAdapter.notifyDataSetChanged();
+            showMessage(false, getString(R.string.color_taken_pick_another));
+            return;
+        }
+
         final String name = String.valueOf(nameInput.getText());
-        final String colorHex = String.format(Locale.US, "#%06X",
-                0xFFFFFF & palette[selectedColorIndex]);
+        final String colorHex = CategoryColors.toHex(palette[selectedColorIndex]);
 
         busy = true;
         btnAdd.setEnabled(false);
@@ -165,6 +227,8 @@ public class AddCategoryDialogFragment extends DialogFragment {
                         } else {
                             showMessage(false, getString(R.string.generic_error));
                         }
+                        // Цвет мог быть занят параллельно — обновляем палитру.
+                        loadCategories();
                     }
                 });
     }
@@ -263,7 +327,7 @@ public class AddCategoryDialogFragment extends DialogFragment {
         }
     }
 
-    /** Палитра цветов новой категории. */
+    /** Палитра: свободные цвета выбираются, занятые приглушены и неактивны. */
     private class SwatchAdapter extends RecyclerView.Adapter<SwatchAdapter.SwatchViewHolder> {
 
         @NonNull
@@ -276,8 +340,10 @@ public class AddCategoryDialogFragment extends DialogFragment {
         @Override
         public void onBindViewHolder(@NonNull SwatchViewHolder holder, int position) {
             int color = palette[position];
-            boolean selected = position == selectedColorIndex;
+            boolean taken = usedColors.contains(CategoryColors.toHex(color));
+            boolean selected = position == selectedColorIndex && !taken;
             float density = holder.itemView.getResources().getDisplayMetrics().density;
+            int marker = CategoryColors.onColor(color);
 
             GradientDrawable circle = new GradientDrawable();
             circle.setShape(GradientDrawable.OVAL);
@@ -286,14 +352,23 @@ public class AddCategoryDialogFragment extends DialogFragment {
                 circle.setStroke((int) (2.5f * density + 0.5f), 0xFF111827);
             }
             holder.circle.setBackground(circle);
+            holder.circle.setAlpha(taken ? 0.30f : 1f);
+
             holder.check.setVisibility(selected ? View.VISIBLE : View.GONE);
-            // Галочка контрастна и на светлых, и на тёмных оттенках.
-            holder.check.setColorFilter(ColorUtils.calculateLuminance(color) > 0.45
-                    ? 0xFF111827 : 0xFFFFFFFF);
-            holder.itemView.setContentDescription(
-                    getString(R.string.color_swatch, position + 1));
-            holder.itemView.setOnClickListener(v -> {
-                selectedColorIndex = holder.getBindingAdapterPosition();
+            holder.check.setColorFilter(marker);
+            holder.taken.setVisibility(taken ? View.VISIBLE : View.GONE);
+            holder.taken.setColorFilter(marker);
+
+            holder.itemView.setEnabled(!taken);
+            holder.itemView.setContentDescription(getString(
+                    taken ? R.string.color_taken : R.string.color_swatch, position + 1));
+            holder.itemView.setOnClickListener(taken ? null : v -> {
+                int positionNow = holder.getBindingAdapterPosition();
+                if (positionNow == RecyclerView.NO_POSITION || isTaken(positionNow)) {
+                    return;
+                }
+                selectedColorIndex = positionNow;
+                message.setVisibility(View.GONE);
                 notifyDataSetChanged();
             });
         }
@@ -306,11 +381,13 @@ public class AddCategoryDialogFragment extends DialogFragment {
         class SwatchViewHolder extends RecyclerView.ViewHolder {
             final View circle;
             final ImageView check;
+            final ImageView taken;
 
             SwatchViewHolder(@NonNull View itemView) {
                 super(itemView);
                 circle = itemView.findViewById(R.id.swatchCircle);
                 check = itemView.findViewById(R.id.swatchCheck);
+                taken = itemView.findViewById(R.id.swatchTaken);
             }
         }
     }

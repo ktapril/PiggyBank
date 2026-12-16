@@ -12,6 +12,8 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 import androidx.fragment.app.Fragment;
 
 import com.example.piggybank.PiggyBankApp;
@@ -24,6 +26,8 @@ import com.example.piggybank.model.Expense;
 import com.example.piggybank.model.ExpenseItem;
 import com.example.piggybank.ui.custom.DonutChartView;
 import com.example.piggybank.ui.main.MainActivity;
+import com.example.piggybank.util.AmountTextWatcher;
+import com.example.piggybank.util.CategoryColors;
 import com.example.piggybank.util.CurrencyUtils;
 import com.example.piggybank.util.DateUtils;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -44,7 +48,8 @@ import java.util.List;
 
 /**
  * Единый компонент создания и редактирования расхода:
- * сумма, категория (ChipGroup), дата (MaterialDatePicker), комментарий.
+ * сумма с живым форматированием, категория (ChipGroup с контрастным выбором),
+ * дата (MaterialDatePicker), комментарий.
  */
 public class AddEditExpenseBottomSheet extends BottomSheetDialogFragment {
 
@@ -132,11 +137,15 @@ public class AddEditExpenseBottomSheet extends BottomSheetDialogFragment {
         sheetError = view.findViewById(R.id.sheetError);
         btnSave = view.findViewById(R.id.btnSave);
 
+        // Форматирование подключается до предзаполнения, чтобы оно тоже прошло через него.
+        inputAmount.addTextChangedListener(new AmountTextWatcher(inputAmount));
+
         boolean isEdit = expenseId > 0;
         sheetTitle.setText(isEdit ? R.string.sheet_edit : R.string.sheet_new);
         btnSave.setText(isEdit ? R.string.action_save_changes : R.string.action_save);
         if (isEdit) {
             inputAmount.setText(CurrencyUtils.toInput(requireArguments().getLong(ARG_AMOUNT)));
+            inputAmount.setSelection(String.valueOf(inputAmount.getText()).length());
             String comment = requireArguments().getString(ARG_COMMENT);
             if (comment != null) {
                 inputComment.setText(comment);
@@ -215,6 +224,10 @@ public class AddEditExpenseBottomSheet extends BottomSheetDialogFragment {
         rebuildingChips = true;
         categoryChipGroup.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
+        float density = getResources().getDisplayMetrics().density;
+        int surface = ContextCompat.getColor(requireContext(), R.color.card);
+        int textPrimary = ContextCompat.getColor(requireContext(), R.color.text_primary);
+        int border = ContextCompat.getColor(requireContext(), R.color.border);
 
         long resolvedSelection = -1L;
         for (Category category : categories) {
@@ -222,8 +235,11 @@ public class AddEditExpenseBottomSheet extends BottomSheetDialogFragment {
                     R.layout.item_category_chip, categoryChipGroup, false);
             chip.setId((int) category.getId());
             chip.setText(category.getName());
-            chip.setChipIconTint(ColorStateList.valueOf(
-                    DonutChartView.parseColorSafe(category.getColorHex())));
+
+            int color = DonutChartView.parseColorSafe(category.getColorHex());
+            int onColor = CategoryColors.onColor(color);
+            applyChipSelectionStyle(chip, color, onColor, surface, textPrimary, border, density);
+
             if (selectId != null && category.getId() == selectId) {
                 chip.setChecked(true);
                 resolvedSelection = category.getId();
@@ -239,6 +255,27 @@ public class AddEditExpenseBottomSheet extends BottomSheetDialogFragment {
 
         selectedCategoryId = resolvedSelection;
         emptyCategoriesHint.setVisibility(categories.isEmpty() ? View.VISIBLE : View.GONE);
+    }
+
+    /**
+     * Выбранная категория: плотная заливка цветом категории, контрастный текст,
+     * затемнённая обводка и галочка. Невыбранная: белая поверхность и тонкая граница.
+     */
+    private void applyChipSelectionStyle(Chip chip, int color, int onColor,
+                                         int surface, int textPrimary, int border,
+                                         float density) {
+        int[][] states = new int[][]{
+                new int[]{android.R.attr.state_checked},
+                new int[]{}
+        };
+        chip.setChipBackgroundColor(new ColorStateList(states, new int[]{color, surface}));
+        chip.setTextColor(new ColorStateList(states, new int[]{onColor, textPrimary}));
+        chip.setChipStrokeColor(new ColorStateList(states,
+                new int[]{CategoryColors.darker(color), border}));
+        chip.setChipStrokeWidth(2f * density);
+        chip.setChipIconTint(ColorStateList.valueOf(color));
+        chip.setCheckedIconTint(ColorStateList.valueOf(onColor));
+        chip.setRippleColor(ColorStateList.valueOf(ColorUtils.setAlphaComponent(onColor, 40)));
     }
 
     private void openAddCategory() {

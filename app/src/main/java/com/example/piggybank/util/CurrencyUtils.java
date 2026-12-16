@@ -24,15 +24,67 @@ public final class CurrencyUtils {
         int dot = plain.indexOf('.');
         String intPart = plain.substring(0, dot);
         String fraction = plain.substring(dot + 1);
+        return (negative ? "−" : "") + groupIntegerDigits(intPart, '\u00A0')
+                + "," + fraction + "\u00A0₽";
+    }
 
-        StringBuilder grouped = new StringBuilder();
-        for (int i = 0; i < intPart.length(); i++) {
-            if (i > 0 && (intPart.length() - i) % 3 == 0) {
-                grouped.append('\u00A0');
-            }
-            grouped.append(intPart.charAt(i));
+    /**
+     * Нормализует и форматирует ввод прямо во время набора:
+     * «27000» → «27 000», «27500,50» → «27 500,50».
+     * Идемпотентна: повторная обработка уже отформатированной строки
+     * даёт тот же результат. Разделитель групп — обычный пробел,
+     * десятичный разделитель — запятая, не более двух знаков после неё.
+     */
+    public static String formatForInput(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return "";
         }
-        return (negative ? "−" : "") + grouped + "," + fraction + "\u00A0₽";
+        StringBuilder integerDigits = new StringBuilder();
+        StringBuilder fraction = new StringBuilder();
+        boolean separatorSeen = false;
+
+        for (int i = 0; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            if (c >= '0' && c <= '9') {
+                if (separatorSeen) {
+                    if (fraction.length() < 2) {
+                        fraction.append(c);
+                    }
+                } else {
+                    integerDigits.append(c);
+                }
+            } else if ((c == ',' || c == '.') && !separatorSeen) {
+                separatorSeen = true;
+            }
+            // Пробелы-разделители и любые прочие символы игнорируются.
+        }
+
+        String intPart = integerDigits.toString();
+        int firstSignificant = 0;
+        while (firstSignificant < intPart.length() - 1 && intPart.charAt(firstSignificant) == '0') {
+            firstSignificant++;
+        }
+        intPart = intPart.substring(firstSignificant);
+        if (intPart.isEmpty() && separatorSeen) {
+            intPart = "0";
+        }
+
+        String result = groupIntegerDigits(intPart, ' ');
+        if (separatorSeen) {
+            result = result + "," + fraction;
+        }
+        return result;
+    }
+
+    private static String groupIntegerDigits(String digits, char separator) {
+        StringBuilder grouped = new StringBuilder();
+        for (int i = 0; i < digits.length(); i++) {
+            if (i > 0 && (digits.length() - i) % 3 == 0) {
+                grouped.append(separator);
+            }
+            grouped.append(digits.charAt(i));
+        }
+        return grouped.toString();
     }
 
     /**

@@ -7,8 +7,10 @@
     android:layout_height="wrap_content"
     android:checkable="true"
     android:textSize="14sp"
-    app:checkedIconVisible="false"
+    android:textStyle="bold"
+    app:checkedIconVisible="true"
     app:chipCornerRadius="10dp"
     app:chipIcon="@drawable/dot"
     app:chipIconSize="10dp"
+    app:chipStrokeWidth="2dp"
     app:iconStartPadding="4dp" />
