@@ -1,0 +1,22 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+# Build outputs
+**/build/
+
+# Signing keys
+*.jks
+*.keystore
+keystore.properties
+
+# Windows
+Thumbs.db
+
+# APK files
+*.apk

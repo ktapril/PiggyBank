@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.chip.Chip
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/chipAddCategory"
+    style="@style/Widget.Material3.Chip.Assist"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="@string/chip_add_category"
+    android:textColor="@color/accent"
+    android:textSize="14sp"
+    app:chipBackgroundColor="@color/accent_soft"
+    app:chipCornerRadius="10dp"
+    app:chipIcon="@drawable/ic_add"
+    app:chipIconSize="16dp"
+    app:chipIconTint="@color/accent"
+    app:chipStrokeWidth="0dp" />

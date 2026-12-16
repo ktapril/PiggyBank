@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PiggyBank</string>
+
+    <string name="prev_month">Предыдущий месяц</string>
+    <string name="next_month">Следующий месяц</string>
+    <string name="action_categories">Категории</string>
+
+    <string name="budget_section">Бюджет на месяц</string>
+    <string name="budget_not_set">Лимит не установлен</string>
+    <string name="budget_not_set_hint">Задайте лимит и следите за остатком до конца месяца</string>
+    <string name="budget_set_action">Установить лимит на месяц</string>
+    <string name="budget_remaining">Осталось до конца месяца</string>
+    <string name="budget_exceeded">Превышение лимита</string>
+    <string name="budget_spent_of">Потрачено %1$s из %2$s</string>
+    <string name="budget_used">Использовано %1$s</string>
+    <string name="budget_change">Изменить лимит</string>
+    <string name="budget_dialog_title">Лимит на месяц</string>
+    <string name="hint_budget">Лимит, ₽</string>
+    <string name="budget_dialog_helper">Месяц: %1$s. Введите 0, чтобы сбросить лимит</string>
+
+    <string name="chart_section">Расходы по категориям</string>
+    <string name="chart_total">Всего расходов</string>
+    <string name="chart_no_data">Нет данных</string>
+    <string name="chart_empty_hint">Добавьте первый расход</string>
+    <string name="chart_desc">Диаграмма расходов за месяц, всего %1$s</string>
+    <string name="chart_desc_empty">Нет данных за месяц</string>
+    <string name="legend_hint">Нажмите на категорию, чтобы отфильтровать операции</string>
+
+    <string name="operations">Операции</string>
+    <string name="operations_empty">В этом месяце операций нет.\nНажмите «+», чтобы добавить расход</string>
+    <string name="operations_empty_filtered">В категории «%1$s» нет операций за этот месяц</string>
+    <string name="add_expense">Добавить расход</string>
+    <string name="expense_deleted">Расход удалён</string>
+    <string name="expense_restored">Расход восстановлен</string>
+    <string name="action_undo">Отмена</string>
+    <string name="clear_filter">Сбросить фильтр</string>
+
+    <string name="sheet_new">Новый расход</string>
+    <string name="sheet_edit">Редактирование расхода</string>
+    <string name="hint_amount">Сумма, ₽</string>
+    <string name="label_category">Категория</string>
+    <string name="label_date">Дата</string>
+    <string name="hint_comment">Комментарий (необязательно)</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_save_changes">Сохранить изменения</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_done">Готово</string>
+    <string name="pick_date">Дата расхода</string>
+    <string name="categories_empty_hint">Категорий пока нет — создайте первую</string>
+    <string name="error_select_category">Выберите категорию</string>
+    <string name="chip_add_category">Категория</string>
+
+    <string name="categories_title">Категории</string>
+    <string name="categories_subtitle">Удалить можно только категорию без связанных расходов</string>
+    <string name="category_new">Новая категория</string>
+    <string name="hint_category_name">Название</string>
+    <string name="label_color">Цвет</string>
+    <string name="action_add_category">Добавить категорию</string>
+    <string name="action_delete_category">Удалить категорию</string>
+    <string name="category_added">Категория добавлена</string>
+    <string name="category_deleted">Категория «%1$s» удалена</string>
+    <string name="color_swatch">Цвет %1$d</string>
+
+    <string name="generic_error">Не удалось выполнить операцию. Попробуйте ещё раз</string>
+</resources>

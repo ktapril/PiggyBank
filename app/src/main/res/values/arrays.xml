@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <array name="category_palette">
+        <item>#F4735E</item>
+        <item>#14B8A6</item>
+        <item>#8B5CF6</item>
+        <item>#F59E0B</item>
+        <item>#EC4899</item>
+        <item>#3B82F6</item>
+        <item>#6366F1</item>
+        <item>#16A34A</item>
+        <item>#06B6D4</item>
+        <item>#DC2626</item>
+        <item>#84CC16</item>
+        <item>#607D8B</item>
+    </array>
+</resources>
